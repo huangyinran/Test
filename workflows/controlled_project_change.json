@@ -1,0 +1,12 @@
+{
+  "id": "controlled_project_change",
+  "version": 2,
+  "initial_step": "retrieve_knowledge",
+  "steps": {
+    "retrieve_knowledge": {"type": "required_retrieval", "next": "inspect_and_plan"},
+    "inspect_and_plan": {"type": "agent", "allowed_tools": ["list_files", "read_file", "search_knowledge", "propose_file_change"]},
+    "approve_changes": {"type": "human_approval", "next": "apply_changes"},
+    "apply_changes": {"type": "deterministic", "next": "report"},
+    "report": {"type": "terminal"}
+  }
+}

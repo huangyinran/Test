@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Agent Control Center</title><link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="logo"><span class="logo-mark">A</span><div><b>Agent Studio</b><small>CONTROL CENTER</small></div></div>
+    <button id="new-chat" class="primary wide">＋ 新建任务</button>
+    <div class="side-label"><span>历史对话</span><span id="session-count">0</span></div>
+    <nav id="sessions" class="sessions"></nav>
+    <div class="runtime-card"><div class="online"><i></i>服务在线</div><dl><dt>API</dt><dd id="base-url">—</dd><dt>余额</dt><dd id="balance">—</dd><dt>工作区</dt><dd id="workspace-label">未选择</dd></dl></div>
+  </aside>
+
+  <main class="workspace">
+    <header class="topbar">
+      <div><div class="eyebrow">PROJECT WORKSPACE</div><h1 id="chat-title">选择一个任务开始</h1><p id="chat-workspace">创建任务后，Agent 将在受控工作流中执行</p></div>
+      <div class="top-actions"><button id="rename-chat" disabled>重命名</button><button id="delete-chat" class="danger" disabled>删除</button><button id="manage-knowledge" disabled>知识库</button></div>
+    </header>
+    <section class="metric-strip">
+      <div><small>全部对话</small><strong id="metric-conversations">0</strong></div><div><small>累计消息</small><strong id="metric-messages">0</strong></div><div><small>运行中任务</small><strong id="metric-active">0</strong></div><div><small>待审批变更</small><strong id="metric-pending">0</strong></div>
+    </section>
+    <div class="content-grid">
+      <section class="chat-panel">
+        <div id="messages" class="messages"><div class="empty-state"><div class="orb">✦</div><h2>你的项目执行助手</h2><p>选择历史任务或新建任务，开始检查、检索知识和生成受控变更。</p></div></div>
+        <section id="proposals" class="proposals hidden"><div class="section-title"><span>待审批变更</span><em>文件尚未写入</em></div><div id="proposal-list"></div></section>
+        <form id="composer"><textarea id="prompt" placeholder="描述你希望 Agent 完成的任务…" rows="2" disabled></textarea><div class="composer-actions"><button type="button" id="cancel-run" class="danger hidden">停止任务</button><button class="send primary" disabled>发送 ↗</button></div></form>
+      </section>
+      <aside class="inspector">
+        <div class="inspector-tabs"><button class="active" data-tab="progress">任务进度</button><button data-tab="history">执行历史</button><button data-tab="settings">设置</button></div>
+        <section id="tab-progress" class="tab-pane active"><div id="current-progress" class="current-progress"><div class="empty-mini">尚未执行任务</div></div><h3>最近任务</h3><div id="recent-workflows" class="workflow-list"></div></section>
+        <section id="tab-history" class="tab-pane"><div id="event-timeline" class="timeline"><div class="empty-mini">选择一个任务查看事件</div></div></section>
+        <section id="tab-settings" class="tab-pane"><label>模型<input id="model" list="model-list"><datalist id="model-list"></datalist></label><label>推理强度<select id="effort"><option value="low">低</option><option value="medium">中</option><option value="high">高</option></select></label><button id="save-settings" class="wide">保存设置</button></section>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<dialog id="new-dialog"><form id="new-form"><h2>新建项目任务</h2><p>每个任务固定绑定一个本地工作目录。</p><label>任务名称<input id="new-title" value="新项目" required></label><label>工作目录<input id="new-workspace" required></label><div class="dialog-actions"><button type="button" id="cancel-new">取消</button><button class="primary">创建任务</button></div></form></dialog>
+<dialog id="knowledge-dialog" class="large-dialog"><div class="dialog-head"><div><h2>项目知识库</h2><p>导入 PDF、DOCX、Markdown 或 TXT，Agent 每次执行前都会检索。</p></div><button id="close-knowledge">关闭</button></div><form id="knowledge-upload-form" class="upload-box"><input id="knowledge-files" type="file" accept=".pdf,.docx,.md,.txt" multiple required><button class="primary">批量导入</button></form><div id="knowledge-list" class="knowledge-list"></div><form id="knowledge-form"><label><span id="knowledge-editor-title">新建文本知识</span><input id="knowledge-path" placeholder="rules/project.md" required></label><textarea id="knowledge-content" rows="12" placeholder="输入知识内容…" required></textarea><div class="dialog-actions"><button type="button" id="cancel-knowledge-edit" class="hidden">取消编辑</button><button id="save-knowledge" class="primary">保存文档</button></div></form></dialog>
+<div id="toast" class="toast hidden"></div><script src="/static/app.js" defer></script>
+</body></html>

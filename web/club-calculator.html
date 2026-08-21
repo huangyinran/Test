@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>俱乐部 XLSX 结算计算器</title>
+  <style>
+    :root{font-family:Inter,"Microsoft YaHei",system-ui,sans-serif;color:#17202a;background:#f4f7fb;--green:#18a66a;--blue:#2563eb;--red:#dc2626;--line:#d9e1ec;--muted:#667085;--panel:#fff}*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#eff6ff,#f7fee7);min-height:100vh}.wrap{max-width:1180px;margin:0 auto;padding:28px 18px 44px}.hero{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:18px}.hero h1{margin:0 0 8px;font-size:30px}.hero p{margin:0;color:var(--muted);line-height:1.7}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px #34405412;padding:18px}.grid{display:grid;grid-template-columns:380px 1fr;gap:18px}.drop{border:2px dashed #9ab4d4;border-radius:16px;background:#f8fbff;padding:28px;text-align:center;cursor:pointer;transition:.18s}.drop.drag{border-color:var(--blue);background:#eff6ff;transform:translateY(-1px)}.drop strong{display:block;font-size:18px;margin-bottom:8px}.drop span{display:block;color:var(--muted);font-size:13px;line-height:1.7}.drop input{display:none}.form{display:grid;gap:12px;margin-top:16px}.form label{display:grid;gap:6px;font-size:13px;color:#344054}.form input{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:#111827}.hint{font-size:12px;color:var(--muted);line-height:1.7;margin:6px 0 0}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}button{border:1px solid var(--line);background:#fff;color:#17202a;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700}button.primary{background:var(--green);border-color:var(--green);color:white}button.blue{background:var(--blue);border-color:var(--blue);color:white}button:disabled{opacity:.45;cursor:not-allowed}.status{margin-top:12px;font-size:13px;line-height:1.7;color:var(--muted);white-space:pre-wrap}.status.error{color:var(--red)}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.metric{background:linear-gradient(180deg,#fff,#f9fafb);border:1px solid var(--line);border-radius:16px;padding:16px}.metric small{display:block;color:var(--muted);margin-bottom:8px}.metric b{font-size:26px}.section-title{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:4px 0 12px}.section-title h2{font-size:18px;margin:0}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px}table{border-collapse:collapse;width:100%;min-width:520px;background:#fff}th,td{padding:11px 12px;border-bottom:1px solid #edf1f7;text-align:left}th{background:#f8fafc;color:#344054;font-size:13px}td.num{text-align:right;font-variant-numeric:tabular-nums}.muted{color:var(--muted)}.pill{display:inline-flex;align-items:center;border-radius:999px;background:#ecfdf3;color:#067647;padding:4px 9px;font-size:12px;font-weight:700}.empty{color:var(--muted);text-align:center;padding:34px}.columns{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}.columns div{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12px}.columns small{display:block;color:var(--muted);margin-bottom:4px}@media(max-width:900px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.hero{display:block}.metrics{grid-template-columns:1fr}.wrap{padding:18px 12px}.hero h1{font-size:24px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h1>俱乐部 XLSX 结算计算器</h1>
+        <p>上传 .xlsx 文件后由本地后端统一计算，页面会展示俱乐部收到的钱、俱乐部收益、打手收到的钱合计以及每个打手分别收到的钱。不会修改原始 Excel。</p>
+      </div>
+      <span class="pill">支持导出 .xlsx</span>
+    </section>
+    <section class="grid">
+      <aside class="card">
+        <label id="drop" class="drop"><input id="file" type="file" accept=".xlsx"><strong>拖入或选择 .xlsx 文件</strong><span id="fileName">尚未选择文件</span></label>
+        <div class="form">
+          <label>工作表名（可选）<input id="sheet" placeholder="不填则读取第一个工作表"></label>
+          <label>俱乐部收款列（可选）<input id="clubCol" placeholder="例如：订单金额 / 客户支付"></label>
+          <label>打手金额列（可选）<input id="playerCol" placeholder="例如：打手佣金 / 陪玩工资"></label>
+          <label>打手姓名列（可选）<input id="playerNameCol" placeholder="例如：打手 / 接单人"></label>
+          <label>俱乐部收益列（可选；不填则收款 - 打手金额）<input id="profitCol" placeholder="例如：利润 / 俱乐部收益"></label>
+          <label>状态列（可选）<input id="statusCol" placeholder="例如：状态 / 订单状态"></label>
+          <label>只计算这些状态（可选，逗号分隔）<input id="includeStatus" placeholder="例如：已完成,已结算"></label>
+        </div>
+        <p class="hint">如果填写了“只计算这些状态”，但工具自动识别不到状态列，请同时填写“状态列”。</p>
+        <div class="actions"><button id="calc" class="primary" disabled>计算</button><button id="export" class="blue" disabled>导出结果 .xlsx</button><button id="clear">清空</button></div>
+        <div id="status" class="status">等待上传文件。</div>
+      </aside>
+      <section>
+        <div class="metrics"><div class="metric"><small>俱乐部收到的钱</small><b id="clubReceived">—</b></div><div class="metric"><small>打手收到的钱合计</small><b id="playerTotal">—</b></div><div class="metric"><small>俱乐部收益</small><b id="profit">—</b></div><div class="metric"><small>参与计算行数</small><b id="rows">—</b></div></div>
+        <div class="card"><div class="section-title"><h2>打手分别收到的钱</h2><span id="sheetLabel" class="muted">未计算</span></div><div class="table-wrap"><table><thead><tr><th>打手</th><th style="text-align:right">收到的钱</th></tr></thead><tbody id="players"><tr><td class="empty" colspan="2">上传文件后显示结果</td></tr></tbody></table></div><div id="detected" class="columns"></div></div>
+      </section>
+    </section>
+  </main>
+<script>
+let selectedFile=null,lastExportBase64="",lastExportFilename="结算结果.xlsx";
+const $=s=>document.querySelector(s);
+function money(v){return Number(v||0).toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function setStatus(text,error=false){$("#status").textContent=text;$("#status").className="status"+(error?" error":"")}
+function escapeHtml(s){return String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[m]))}
+function appendIf(form,key,id){const value=$(id).value.trim();if(value)form.append(key,value)}
+async function calculate(){
+  if(!selectedFile){setStatus("请先选择 .xlsx 文件",true);return}
+  const form=new FormData();form.append("file",selectedFile);appendIf(form,"sheet","#sheet");appendIf(form,"club_col","#clubCol");appendIf(form,"player_col","#playerCol");appendIf(form,"player_name_col","#playerNameCol");appendIf(form,"profit_col","#profitCol");appendIf(form,"status_col","#statusCol");appendIf(form,"include_status","#includeStatus");
+  $("#calc").disabled=true;$("#export").disabled=true;setStatus("正在上传并计算……");
+  try{
+    const resp=await fetch("/club-calculator/calculate",{method:"POST",body:form});
+    const data=await resp.json();
+    if(!resp.ok)throw new Error(data.detail||"计算失败");
+    render(data);
+  }catch(e){setStatus(e.message,true)}finally{$("#calc").disabled=false}
+}
+function render(result){
+  $("#clubReceived").textContent=money(result.club_received);$("#playerTotal").textContent=money(result.total_player_payout);$("#profit").textContent=money(result.club_profit);$("#rows").textContent=result.row_count;$("#sheetLabel").textContent=`工作表：${result.sheet_name}`;
+  const body=$("#players");body.innerHTML="";const entries=Object.entries(result.player_payouts||{});if(!entries.length){body.innerHTML='<tr><td class="empty" colspan="2">没有打手金额数据</td></tr>'}else{for(const [name,amount] of entries){const tr=document.createElement("tr");tr.innerHTML=`<td>${escapeHtml(name)}</td><td class="num">${money(amount)}</td>`;body.append(tr)}}
+  const detected=$("#detected");detected.innerHTML="";for(const [key,value] of Object.entries(result.detected_columns||{})){const div=document.createElement("div");div.innerHTML=`<small>${key}</small>${escapeHtml(value||"未识别/未使用")}`;detected.append(div)}
+  lastExportBase64=result.export_xlsx_base64;lastExportFilename=result.export_filename||"结算结果.xlsx";$("#export").disabled=false;setStatus(`计算完成：${result.filename}\n工作表：${result.sheet_name}\n参与计算行数：${result.row_count}`)
+}
+function exportXlsx(){if(!lastExportBase64)return;const bytes=Uint8Array.from(atob(lastExportBase64),c=>c.charCodeAt(0));const blob=new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=lastExportFilename;document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url)}
+async function loadFile(file){if(!file)return;if(!file.name.toLowerCase().endsWith(".xlsx")){setStatus("请上传 .xlsx 文件",true);return}selectedFile=file;$("#fileName").textContent=file.name;$("#calc").disabled=false;await calculate()}
+const drop=$("#drop");drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("drag")});drop.addEventListener("dragleave",()=>drop.classList.remove("drag"));drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("drag");loadFile(e.dataTransfer.files[0])});$("#file").addEventListener("change",e=>loadFile(e.target.files[0]));$("#calc").onclick=calculate;$("#export").onclick=exportXlsx;$("#clear").onclick=()=>location.reload();
+</script>
+</body>
+</html>
